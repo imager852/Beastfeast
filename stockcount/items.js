@@ -574,32 +574,32 @@ window.STOCK_LIST = [
      {
       "name": "Pork belly slices 豬五花片",
       "source": "BF",
-      "expected": "60"
+      "expected": "40"
      },
      {
       "name": "Pig fat end 豬肥尾",
       "source": "BF",
-      "expected": "60"
+      "expected": "40"
      },
      {
       "name": "Beef shin slices 牛腱片",
       "source": "BF",
-      "expected": "60"
+      "expected": "40"
      },
      {
       "name": "Beef tendons 牛筋",
       "source": "BF",
-      "expected": "60"
+      "expected": "40"
      },
      {
       "name": "Beef honeycomb slices 牛柏葉",
       "source": "BF",
-      "expected": "60"
+      "expected": "40"
      },
      {
       "name": "Swiss sauce chicken wings 瑞士汁雞翼",
       "source": "BF",
-      "expected": "60"
+      "expected": "40"
      }
     ]
    },
