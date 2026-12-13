@@ -61,7 +61,8 @@ Then swap `width`/`height` for a `viewBox` + `shape-rendering="crispEdges"`.
 
 ## Kitchen staff app 員工 app (`/kitchenstaff/`)
 
-Mobile page for staff stock counts: https://www.beastfeast.uk/kitchenstaff/
+Staff app home: https://www.beastfeast.uk/kitchenstaff/ — menu for daily tasks,
+weekly tasks (`tasks.html`), stock count (`stock.html`) and the back office.
 (old `/stockcount/` links redirect here; `noindex`, not linked from the main page).
 
 - **Temporary mode** (no `config.js` yet): shared code `1234` (SHA-256 checked
@@ -73,6 +74,14 @@ Mobile page for staff stock counts: https://www.beastfeast.uk/kitchenstaff/
   categories; manage supplier buttons; set an optional admin password. Saves
   `items.json` and `settings.json` in the data repo. Items carry stable `id`s, so
   renaming keeps the "上次" history (records store `countsById`).
+- **Daily / weekly tasks** (`kitchenstaff/tasks.html?w=daily|weekly`): staff tick
+  tasks; photos are taken live in the page camera (no gallery upload) and
+  watermarked with task, time and staff name. Per task photo mode: required
+  (photo = done), optional, none; optional temperature readings with limits.
+  Day starts at 05:00; weeks start Monday. Task list `tasks.json` (edited in the
+  back office 任務 tab, defaults in `tasks-default.js`); records
+  `tasks/daily/<date>.json`, `tasks/weekly/<monday>.json`; photos
+  `tasks/photos/<period>/…jpg`.
 - **Login**: staff enter an access code. `kitchenstaff/config.js` holds a GitHub
   token encrypted with that code (PBKDF2 600k + AES-GCM); a wrong code cannot
   decrypt it. Generate `config.js` with `kitchenstaff/setup.html`.

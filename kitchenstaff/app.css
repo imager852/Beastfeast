@@ -1,0 +1,28 @@
+:root{
+  --rice:#fbf6ee;--paper:#f4e8d6;--card:#fff;--soy:#2b1a10;--soy-muted:#6e5747;
+  --on-soy:#fbf1e3;--chili:#c73a26;--chili-soft:#fbe3df;--gold:#f0a83c;--gold-soft:#fde7c2;
+  --scallion:#4f7d32;--scallion-soft:#e3eedb;--line:rgba(43,26,16,.13);
+  --body:"Inter","PingFang TC","PingFang SC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--rice);color:var(--soy);font-family:var(--body);font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{background:var(--soy);color:var(--on-soy);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header img{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:cover}
+header h1{font-size:17px;margin:0;flex:1}
+header h1 small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.hbtn{background:transparent;border:1px solid rgba(251,241,227,.35);color:var(--on-soy);border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:12px 16px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+label.f{display:block;font-size:13px;color:var(--soy-muted);margin-bottom:4px}
+input.t,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;font-size:16px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;background:var(--chili);color:#fff;text-align:center;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--soy)}
+.btn:disabled{opacity:.5}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0 14px;font-size:14px}
+.chk input{width:18px;height:18px}
+.muted{color:var(--soy-muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--soy);color:var(--on-soy);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90vw}
