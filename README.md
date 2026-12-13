@@ -59,23 +59,23 @@ Then swap `width`/`height` for a `viewBox` + `shape-rendering="crispEdges"`.
 - HungryPanda: only has a WeChat mini-program link, so the button goes
   to hungrypanda.co, not the store page.
 
-## Stock count 盤點 (`/stockcount/`)
+## Kitchen staff app 員工 app (`/kitchenstaff/`)
 
-Mobile page for staff stock counts: https://www.beastfeast.uk/stockcount/
-(`noindex`, not linked from the main page).
+Mobile page for staff stock counts: https://www.beastfeast.uk/kitchenstaff/
+(old `/stockcount/` links redirect here; `noindex`, not linked from the main page).
 
 - **Temporary mode** (no `config.js` yet): shared code `1234` (SHA-256 checked
-  in the page — not real security), item list from the public `stockcount/items.js`,
+  in the page — not real security), item list from the public `kitchenstaff/items.js`,
   "上次" history kept on each phone. Adding `config.js` switches to GitHub mode
   automatically; then delete `items.js`.
-- **Back office**: `stockcount/admin.html` (GitHub mode only). Edit item names
+- **Back office**: `kitchenstaff/admin.html` (GitHub mode only). Edit item names
   (EN + 中文), suppliers, expected stock; add, delete and reorder items and
   categories; manage supplier buttons; set an optional admin password. Saves
   `items.json` and `settings.json` in the data repo. Items carry stable `id`s, so
   renaming keeps the "上次" history (records store `countsById`).
-- **Login**: staff enter an access code. `stockcount/config.js` holds a GitHub
+- **Login**: staff enter an access code. `kitchenstaff/config.js` holds a GitHub
   token encrypted with that code (PBKDF2 600k + AES-GCM); a wrong code cannot
-  decrypt it. Generate `config.js` with `stockcount/setup.html`.
+  decrypt it. Generate `config.js` with `kitchenstaff/setup.html`.
 - **Data lives in a private repo** (default `imager852/beastfeast-stock`), never
   in this public repo:
   - `items.json` — item list (edit to add/remove items or change expected stock)

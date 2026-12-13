@@ -1,4 +1,4 @@
-// 盤點清單。修改預期數量：用 stockcount/admin.html。
+// 盤點清單。修改預期數量：用 kitchenstaff/admin.html。
 window.STOCK_LIST = [
  {
   "title": "原材料 Ingredients / Raw Materials",
