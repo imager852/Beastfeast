@@ -295,7 +295,7 @@ $('clearAdmin').onclick=()=>{if(!SET.adminHash)return;if(confirm('移除管理�
 const PH=[['required','必須'],['optional','可選'],['none','不用']];
 const DAYN=['任何一天','星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
 const gkey=t=>tkind==='daily'?(t.group==='close'?'close':'open'):String(+t.day||0);
-function tgroups(){return tkind==='daily'?[['open','開店 Opening'],['close','收店 Closing']]:[1,2,3,4,5,6,7,0].map(d=>[String(d),DAYN[d]])}
+function tgroups(){return tkind==='daily'?[['open','開店 Opening'],['close','收店 Closing']]:[0,1,2,3,4,5,6,7].map(d=>[String(d),DAYN[d]])}
 function renderTasks(){
   document.querySelectorAll('#tkind button').forEach(b=>b.classList.toggle('on',b.dataset.k===tkind));
   const L=TASKS[tkind];
