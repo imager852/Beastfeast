@@ -10,6 +10,11 @@
 <link rel="icon" href="../assets/logo.webp">
 <link rel="stylesheet" href="app.css">
 <style>
+header{position:sticky;top:0;z-index:7}
+.leave{border:0;border-radius:999px;background:var(--scallion);color:#fff;font-weight:700;font-size:14px;padding:9px 14px;white-space:nowrap}
+.leave:disabled{opacity:.7}
+#saveState.ok{color:#bfe3a6;opacity:1}
+#saveState.busy{color:var(--gold);opacity:1}
 .nav{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
 .nav button{border:1px solid var(--line);background:#fff;border-radius:10px;width:42px;height:40px;font-size:18px}
 .nav button:disabled{opacity:.3}
@@ -71,8 +76,8 @@
 </head>
 <body>
 <header>
-  <a class="hbtn" href="./">‹ 主頁</a>
-  <h1 id="title">任務<small>Beast Feast 饗獸食堂</small></h1>
+  <h1 id="title">任務<small id="saveState">Beast Feast 饗獸食堂</small></h1>
+  <button class="leave" id="leave">✓ 儲存並離開</button>
 </header>
 
 <main id="vLogin">
@@ -162,7 +167,20 @@ function change(t,mutate){
     .finally(()=>{pending--;sync()});
   return chain;
 }
-function sync(){$('sync').textContent=pending?' · 儲存中…':''}
+const uploads=()=>Object.values(busy).reduce((a,b)=>a+b,0);
+function sync(){
+  const n=pending+uploads(),el=$('saveState');
+  $('sync').textContent=n?' · 儲存中…':'';
+  if(!REC){el.textContent='Beast Feast 饗獸食堂';el.className='';return}
+  el.textContent=n?'⏳ 儲存中，請稍候…':'☁️ 已自動儲存 ✓';el.className=n?'busy':'ok';
+}
+window.addEventListener('beforeunload',e=>{if(pending+uploads()){e.preventDefault();e.returnValue=''}});
+$('leave').onclick=async()=>{
+  const b=$('leave');b.disabled=true;b.textContent='儲存中…';
+  for(let i=0;i<300&&pending+uploads();i++)await new Promise(r=>setTimeout(r,200));
+  if(pending+uploads()){b.disabled=false;b.textContent='✓ 儲存並離開';toast('仍在儲存，請檢查網絡後再按一次');return}
+  b.textContent='✓ 已儲存';toast('已儲存 ✓');setTimeout(()=>location.href='./',600);
+};
 async function reload(){const r=await BF.getJson(recPath(view));REC=r?r.data:blank();render()}
 
 // ---------- render ----------
@@ -203,7 +221,7 @@ function render(){
   if(gone.length)h+='<div class="grp"><span>已刪除的任務</span></div>'+gone.map(id=>taskHtml({id,name:REC.tasks[id].name||id,photo:'none'})).join('');
   $('list').innerHTML=h;
   const done=LIST.filter(t=>entry(t).done).length;
-  $('pc').textContent=done+' / '+LIST.length;$('pb').style.width=(LIST.length?done/LIST.length*100:0)+'%';
+  $('pc').textContent=done+' / '+LIST.length;sync();$('pb').style.width=(LIST.length?done/LIST.length*100:0)+'%';
   loadThumbs();
   if(keep){const row=$('list').querySelector('.task[data-id="'+CSS.escape(keep.id)+'"]');const el=row&&(keep.ti!=null?row.querySelector('[data-ti="'+keep.ti+'"]'):row.querySelector('textarea'));
     if(el){el.focus();try{el.setSelectionRange(keep.pos,keep.pos)}catch(e){}}}
@@ -257,7 +275,7 @@ async function openCam(t){
     ov.innerHTML='<div class="ct"><span>預覽</span></div>';ov.appendChild(c);
     ov.insertAdjacentHTML('beforeend','<div class="cb"><button class="x" id="re">重拍</button><button class="use" id="use">✓ 使用這張</button></div>');
     $('re').onclick=()=>openCam(t);
-    $('use').onclick=()=>{c.toBlob(b=>{closeOv();upload(t,b,at)},'image/jpeg',.72)};
+    $('use').onclick=()=>{busy[t.id]=(busy[t.id]||0)+1;sync();c.toBlob(b=>{closeOv();upload(t,b,at)},'image/jpeg',.72)};
   };
 }
 function snap(video,t,at){
@@ -271,13 +289,13 @@ function snap(video,t,at){
   return c;
 }
 async function upload(t,blob,at){
-  busy[t.id]=(busy[t.id]||0)+1;render();
+  render();
   try{
     const u8=new Uint8Array(await blob.arrayBuffer());
     const path='tasks/photos/'+pkey(view)+'/'+t.id+'-'+pad(at.getHours())+pad(at.getMinutes())+pad(at.getSeconds())+'-'+Math.random().toString(36).slice(2,6)+'.jpg';
     await BF.putRaw(path,BF.b64(u8),null,'Photo: '+split(t.name)[0]+' ('+BF.staffName()+')');
     thumbs.set(path,Promise.resolve(URL.createObjectURL(blob)));
-    busy[t.id]--;
+    busy[t.id]--;sync();
     await change(t,en=>{en.photos=en.photos||[];en.photos.push({path,by:BF.staffName(),at:at.toISOString()});if(t.photo==='optional')setDone(en,true)});
     toast('相片已上傳 ✓');
   }catch(err){busy[t.id]--;console.error(err);render();toast('上傳失敗：'+err.message+'。請再拍一次')}
