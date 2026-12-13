@@ -240,9 +240,14 @@ try{localStorage.removeItem('bf-stockcount-history')}catch(e){}
 let LIST=[],items=[];
 function buildItems(list){
   LIST=list;items=[];
+  let moved=false;
   LIST.forEach((sh,si)=>sh.categories.forEach((c,ci)=>c.items.forEach((it,ii)=>{
-    items.push(Object.assign({id:si+'-'+ci+'-'+ii,sheet:si,cat:c.name,unit:unitOf(it.expected),exp:numOf(it.expected)},it));
+    // items edited in the back office carry a stable id; older lists fall back to position
+    const pos=si+'-'+ci+'-'+ii;
+    if(it.id&&st.counts[pos]!==undefined&&st.counts[it.id]===undefined){st.counts[it.id]=st.counts[pos];delete st.counts[pos];moved=true}
+    items.push(Object.assign({id:pos,sheet:si,cat:c.name,unit:unitOf(it.expected),exp:numOf(it.expected)},it));
   })));
+  if(moved)save();
 }
 // "Paprika 紅椒粉" -> ["Paprika","紅椒粉"]
 function split(n){const i=n.search(/[\u3400-\u9fff]/);return i>0?[n.slice(0,i).trim(),n.slice(i).trim()]:[n,'']}
@@ -298,12 +303,13 @@ st.counts=st.counts||{};
 if(st.started&&!st.sid){st.sid=newSid();save()}
 // previous completed count (not the one in progress)
 function last(){if(!latest)return null;const c=latest.current;return c&&c.sid!==st.sid?c:(latest.previous||null)}
-function lastVal(it){const l=last();if(!l)return null;const v=l.counts[it.name];return v===undefined||v===''?null:v}
+function lastVal(it){const l=last();if(!l)return null;const v=(l.countsById&&l.countsById[it.id]!==undefined)?l.countsById[it.id]:(l.counts||{})[it.name];return v===undefined||v===''?null:v}
 function lastFmt(it){const v=lastVal(it);return v===null?'—':v+(it.unit?' '+it.unit:'')}
 function lastLabel(){const l=last();return l?l.date.slice(5)+' '+l.staff:''}
 function record(){
-  const counts={};items.forEach(it=>{if(filled(it))counts[it.name]=st.counts[it.id]});
-  return {sid:st.sid,date:st.date,time:st.time,staff:st.staff,at:new Date().toISOString(),notes:st.notes||'',counts};
+  // counts by name (readable) and by stable id (survives renaming in the back office)
+  const counts={},countsById={};items.forEach(it=>{if(filled(it)){counts[it.name]=st.counts[it.id];countsById[it.id]=st.counts[it.id]}});
+  return {sid:st.sid,date:st.date,time:st.time,staff:st.staff,at:new Date().toISOString(),notes:st.notes||'',counts,countsById};
 }
 function nextLatest(old,rec){old=old||{};return {current:rec,previous:old.current&&old.current.sid!==rec.sid?old.current:(old.previous||null)}}
 async function syncToGitHub(){
