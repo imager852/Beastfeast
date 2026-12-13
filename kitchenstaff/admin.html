@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>BF 盤點後台</title>
+<title>BF 後台設定</title>
 <link rel="icon" href="../assets/logo.webp">
 <style>
 :root{
@@ -29,7 +29,7 @@ main{max-width:760px;margin:0 auto;padding:12px 16px 110px}
 .btn.small{display:inline-block;width:auto;padding:8px 14px;font-size:14px}
 .muted{color:var(--muted);font-size:13px}
 label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .nav button,.sub button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font-weight:600}
 .nav button.on{background:var(--soy);color:var(--on-soy);border-color:var(--soy)}
 .sub{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
@@ -67,7 +67,7 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 </style>
 </head>
 <body>
-<header><h1>盤點後台<small>Beast Feast · 設定</small></h1><a href="./">盤點頁</a></header>
+<header><h1>後台設定<small>Beast Feast · Kitchen 員工</small></h1><a href="./">主頁</a></header>
 
 <main id="vLogin">
   <div class="card">
@@ -86,6 +86,7 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 <main id="vApp" class="hidden">
   <div class="nav">
     <button data-v="items" class="on">貨品</button>
+    <button data-v="tasks">任務</button>
     <button data-v="sup">供應商</button>
     <button data-v="set">設定</button>
   </div>
@@ -96,6 +97,12 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
     <p class="muted" style="margin:0 0 10px">英文名、中文名、供應商（可多選）、預期數量（例如 2包、10瓶、1/2盒；留空 = 沒有預期，填 0 才算不足）。↑↓ 調整次序。</p>
     <div id="cats"></div>
     <button class="add" id="addCat">＋ 新增分類</button>
+  </section>
+
+  <section id="pTasks" class="hidden">
+    <div class="sub" id="tkind"><button data-k="daily" class="on">每日任務</button><button data-k="weekly">每週任務</button></div>
+    <p class="muted" style="margin:0 0 10px">相片：<b>必須</b> = 拍照即自動完成；<b>可選</b> = 可打勾或拍照；<b>不用</b> = 只需打勾。可加溫度項目（填齊即完成，超標要寫處理方法）。</p>
+    <div id="tlist"></div>
   </section>
 
   <section id="pSup" class="hidden">
@@ -132,6 +139,7 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 <div class="bar hidden" id="bar"><div class="in"><span id="state">未有修改</span><button class="btn ghost" id="revertBtn" style="width:auto;padding:12px 14px">還原</button><button class="btn" id="saveBtn" disabled>儲存</button></div></div>
 
 <script src="config.js"></script>
+<script src="tasks-default.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -147,7 +155,7 @@ function split(n){const i=(n||'').search(/[㐀-鿿]/);return i>0?[n.slice(0,i).t
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const az=(a,b)=>a.toLowerCase().localeCompare(b.toLowerCase());
 
-let gh=null,LIST=null,SET=null,shaItems=null,shaSet=null,saved='',tab=0,view='items';
+let gh=null,LIST=null,SET=null,TASKS=null,shaTasks=null,tkind='daily',shaItems=null,shaSet=null,saved='',tab=0,view='items';
 
 // ---------- GitHub ----------
 async function unlock(code){
@@ -171,7 +179,7 @@ async function putJson(p,data,sha,msg){
 }
 
 // ---------- state ----------
-function snapshot(){return JSON.stringify([LIST,SET])}
+function snapshot(){return JSON.stringify([LIST,SET,TASKS])}
 function dirty(){return snapshot()!==saved}
 function mark(){const d=dirty();$('state').textContent=d?'有未儲存的修改':'未有修改';$('state').className=d?'dirty':'';$('saveBtn').disabled=!d}
 window.addEventListener('beforeunload',e=>{if(LIST&&dirty()){e.preventDefault();e.returnValue=''}});
@@ -283,24 +291,77 @@ $('setAdmin').onclick=async()=>{const a=$('na1').value;if(a.length<4)return toas
   SET.adminHash=await sha256('bf-admin:'+a);$('na1').value=$('na2').value='';renderSet();toast('已設定，按「儲存」生效')};
 $('clearAdmin').onclick=()=>{if(!SET.adminHash)return;if(confirm('移除管理員密碼？')){SET.adminHash='';renderSet();toast('按「儲存」生效')}};
 
+// ---------- tasks view ----------
+const PH=[['required','必須'],['optional','可選'],['none','不用']];
+const DAYN=['任何一天','星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
+const gkey=t=>tkind==='daily'?(t.group==='close'?'close':'open'):String(+t.day||0);
+function tgroups(){return tkind==='daily'?[['open','開店 Opening'],['close','收店 Closing']]:[1,2,3,4,5,6,7,0].map(d=>[String(d),DAYN[d]])}
+function renderTasks(){
+  document.querySelectorAll('#tkind button').forEach(b=>b.classList.toggle('on',b.dataset.k===tkind));
+  const L=TASKS[tkind];
+  $('tlist').innerHTML=tgroups().map(([k,label])=>{
+    const idx=L.map((t,i)=>i).filter(i=>gkey(L[i])===k);
+    if(tkind==='weekly'&&!idx.length&&!['2','4','0'].includes(k))return '<button class="add" data-ta="add" data-g="'+k+'" style="margin:0 0 10px">＋ '+label+' 任務</button>';
+    return '<div class="cat"><div class="cathead"><b style="flex:1">'+label+'</b><span class="muted">'+idx.length+' 項</span></div>'+idx.map((i,n)=>{const t=L[i],nm=split(t.name);
+      return '<div class="it" data-i="'+i+'"><div class="names"><input class="en" value="'+esc(nm[0])+'" placeholder="English"><input class="zh" value="'+esc(nm[1])+'" placeholder="中文"></div>'+
+        '<input class="tnote" value="'+esc(t.note||'')+'" placeholder="說明（可留空）" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:14px">'+
+        '<div class="line"><div class="chips">'+PH.map(([v,l])=>'<button type="button" data-ph="'+v+'"'+(t.photo===v?' class="on"':'')+'>📷 '+l+'</button>').join('')+'</div>'+
+        '<select class="grp" style="border:1px solid var(--line);border-radius:9px;padding:6px;background:#fff">'+(tkind==='daily'?[['open','開店'],['close','收店']]:DAYN.map((d,j)=>[String(j),d])).map(([v,l])=>'<option value="'+v+'"'+(gkey(t)===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'+
+        (t.temps||[]).map((x,j)=>'<div class="sup" style="margin-top:6px" data-j="'+j+'"><input class="tn" value="'+esc(x.name)+'" placeholder="溫度項目，例如 Stock fridge 庫存雪櫃"><span>≤</span><input class="tm" value="'+esc(x.max)+'" inputmode="decimal" style="flex:0 0 64px;text-align:center"><span style="min-width:0">°C</span><button class="ib del" data-ta="tdel">🗑</button></div>').join('')+
+        '<div class="acts"><button class="ib" data-ta="tadd" style="font-size:13px">🌡️ ＋溫度</button><span class="sp"></span><button class="ib" data-ta="up"'+(n?'':' disabled')+'>↑</button><button class="ib" data-ta="down"'+(n<idx.length-1?'':' disabled')+'>↓</button><button class="ib del" data-ta="del">🗑</button></div></div>'}).join('')+
+      '<button class="add" data-ta="add" data-g="'+k+'">＋ 新增任務到「'+label+'」</button></div>';
+  }).join('');
+  mark();
+}
+$('tkind').onclick=e=>{const b=e.target.closest('button');if(b){tkind=b.dataset.k;renderTasks()}};
+$('tlist').addEventListener('input',e=>{
+  const el=e.target,row=el.closest('.it');if(!row)return;const t=TASKS[tkind][+row.dataset.i];
+  if(el.classList.contains('en')||el.classList.contains('zh'))t.name=[row.querySelector('.en').value.trim(),row.querySelector('.zh').value.trim()].filter(Boolean).join(' ');
+  else if(el.classList.contains('tnote')){if(el.value.trim())t.note=el.value.trim();else delete t.note}
+  else if(el.classList.contains('tn'))t.temps[+el.closest('[data-j]').dataset.j].name=el.value.trim();
+  else if(el.classList.contains('tm')){const v=el.value.trim().replace('−','-');t.temps[+el.closest('[data-j]').dataset.j].max=v===''||isNaN(+v)?v:+v}
+  mark();
+});
+$('tlist').addEventListener('change',e=>{
+  const el=e.target;if(!el.classList.contains('grp'))return;const t=TASKS[tkind][+el.closest('.it').dataset.i];
+  if(tkind==='daily')t.group=el.value;else t.day=+el.value;renderTasks();
+});
+$('tlist').addEventListener('click',e=>{
+  const L=TASKS[tkind],ph=e.target.closest('[data-ph]');
+  if(ph){L[+ph.closest('.it').dataset.i].photo=ph.dataset.ph;renderTasks();return}
+  const b=e.target.closest('[data-ta]');if(!b)return;const a=b.dataset.ta;
+  if(a==='add'){const g=b.dataset.g,t={id:(tkind==='daily'?'d-':'w-')+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:'',photo:'required'};
+    if(tkind==='daily')t.group=g;else t.day=+g;
+    let at=L.length;for(let i=L.length-1;i>=0;i--)if(gkey(L[i])===g){at=i+1;break}
+    L.splice(at,0,t);renderTasks();const r=$('tlist').querySelector('.it[data-i="'+at+'"]');r.scrollIntoView({block:'center'});r.querySelector('.en').focus();return}
+  const row=b.closest('.it'),i=+row.dataset.i,t=L[i];
+  if(a==='tadd'){(t.temps=t.temps||[]).push({name:'',max:5})}
+  else if(a==='tdel'){t.temps.splice(+b.closest('[data-j]').dataset.j,1);if(!t.temps.length)delete t.temps}
+  else if(a==='del'){if(!confirm('刪除任務「'+(t.name||'未命名')+'」？（過往記錄會保留）'))return;L.splice(i,1)}
+  else{const same=L.map((x,j)=>j).filter(j=>gkey(L[j])===gkey(t)),p=same.indexOf(i),j=same[a==='up'?p-1:p+1];if(j!=null)[L[i],L[j]]=[L[j],L[i]]}
+  renderTasks();
+});
+
 // ---------- nav / save ----------
 function show(v){view=v;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('pItems').classList.toggle('hidden',v!=='items');$('pSup').classList.toggle('hidden',v!=='sup');$('pSet').classList.toggle('hidden',v!=='set');
-  if(v==='items')render();if(v==='sup')renderSup();if(v==='set')renderSet();window.scrollTo(0,0)}
+  $('pItems').classList.toggle('hidden',v!=='items');$('pSup').classList.toggle('hidden',v!=='sup');$('pSet').classList.toggle('hidden',v!=='set');$('pTasks').classList.toggle('hidden',v!=='tasks');
+  if(v==='items')render();if(v==='tasks')renderTasks();if(v==='sup')renderSup();if(v==='set')renderSet();window.scrollTo(0,0)}
 document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
-$('revertBtn').onclick=()=>{if(!dirty()||!confirm('放棄所有未儲存的修改？'))return;[LIST,SET]=JSON.parse(saved);show(view)};
+$('revertBtn').onclick=()=>{if(!dirty()||!confirm('放棄所有未儲存的修改？'))return;[LIST,SET,TASKS]=JSON.parse(saved);show(view)};
 $('saveBtn').onclick=async()=>{
   const bad=[],noname=[];
   LIST.forEach(sh=>sh.categories.forEach(c=>c.items.forEach(it=>{if(!it.name.trim())noname.push(c.name);else if(it.expected&&it.expected!=='—'&&!/^\s*\d/.test(it.expected))bad.push(it.name)})));
   if(noname.length)return alert('有貨品未填名稱（分類：'+[...new Set(noname)].join('、')+'）。請填名稱或刪除。');
   if(bad.length&&!confirm('以下項目的預期不是以數字開頭，不會用來判斷不足：\n'+bad.slice(0,6).join('\n')+'\n\n仍然儲存？'))return;
   if(LIST.some(sh=>sh.categories.some(c=>!c.name.trim())))return alert('有分類未填名稱。');
+  if(['daily','weekly'].some(k=>TASKS[k].some(t=>!t.name.trim()||(t.temps||[]).some(x=>!x.name.trim()||isNaN(parseFloat(x.max))))))return alert('有任務或溫度項目未填名稱／上限。');
   $('saveBtn').disabled=true;$('state').textContent='儲存中…';
   try{
     const before=JSON.parse(saved);
     if(JSON.stringify(before[0])!==JSON.stringify(LIST))shaItems=await putJson('items.json',LIST,shaItems,'Back office: update items');
+    if(JSON.stringify(before[2])!==JSON.stringify(TASKS))shaTasks=await putJson('tasks.json',TASKS,shaTasks,'Back office: update tasks');
     if(JSON.stringify(before[1])!==JSON.stringify(SET))shaSet=await putJson('settings.json',SET,shaSet,'Back office: update settings');
-    saved=snapshot();mark();toast('已儲存 ✓ 員工刷新盤點頁就會看到');
+    saved=snapshot();mark();toast('已儲存 ✓ 員工刷新頁面就會看到');
   }catch(err){mark();alert('儲存失敗：'+err.message)}
 };
 
@@ -308,7 +369,8 @@ $('saveBtn').onclick=async()=>{
 async function start(){
   $('loginMsg').textContent='載入中…';
   try{
-    const [it,se]=await Promise.all([getJson('items.json'),getJson('settings.json')]);
+    const [it,se,tk]=await Promise.all([getJson('items.json'),getJson('settings.json'),getJson('tasks.json')]);
+    TASKS=tk?tk.data:JSON.parse(JSON.stringify(window.DEFAULT_TASKS));shaTasks=tk?tk.sha:null;
     if(!it)throw new Error('找不到 items.json');
     LIST=it.data;shaItems=it.sha;SET=Object.assign({suppliers:DEFAULT_SUPPLIERS.slice(),adminHash:''},se?se.data:{});shaSet=se?se.sha:null;
     if(SET.adminHash){
