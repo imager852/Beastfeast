@@ -22,32 +22,34 @@
 .grp{margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--soy-muted);display:flex;justify-content:space-between;align-items:center}
 .grp.today{color:var(--soy)}
 .grp .c{font-weight:400;font-size:13px}
-.task{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.task{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px}
 .task.done{border-color:rgba(79,125,50,.5);background:#fbfdf9}
 .task.late{border-color:rgba(199,58,38,.55)}
-.top{display:flex;gap:12px;align-items:flex-start}
-.tick{flex-shrink:0;width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:22px;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center}
+.top{display:flex;gap:10px;align-items:center}
+.tick{flex-shrink:0;width:36px;height:36px;border-radius:9px;border:2px solid var(--line);background:#fff;font-size:22px;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center}
 .task.done .tick{background:var(--scallion);border-color:var(--scallion)}
 .tick:disabled{opacity:.5}
 .tx{flex:1;min-width:0}
-.tx .en{font-weight:600;font-size:15px}
-.tx .zh{font-weight:600;font-size:15px}
-.tx .note{font-size:13px;color:var(--soy-muted);margin-top:3px}
-.st{font-size:12px;margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tx .en{font-weight:600;font-size:15px;line-height:1.25}
+.tx .zh{font-weight:600;font-size:14px;line-height:1.25}
+.tx .note{font-size:12px;color:var(--soy-muted);margin-top:2px}
+.st{font-size:12px;margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pill{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
 .pill.ok{background:var(--scallion-soft);color:var(--scallion)}
 .pill.late{background:var(--chili-soft);color:var(--chili)}
 .pill.today{background:var(--gold-soft);color:#8a5a12}
 .pill.req{background:var(--paper);color:var(--soy-muted);font-weight:400}
 .pill.busy{background:var(--paper);color:var(--soy)}
-.photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.photos img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
-.cam{height:64px;min-width:64px;border:1.5px dashed var(--soy-muted);background:var(--paper);border-radius:8px;font-size:13px;font-weight:600;padding:0 10px}
-.temps{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:10px;align-items:center;font-size:14px}
+.photos{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0 46px}
+.photos img{width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--paper)}
+.cam{flex-shrink:0;width:52px;height:46px;border:1.5px dashed var(--soy-muted);background:var(--paper);border-radius:10px;font-size:11px;font-weight:600;padding:0;line-height:1.1}
+.cam b{display:block;font-size:19px}
+.cam.has{border-style:solid;border-color:var(--line)}
+.temps{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:6px 0 0 46px;align-items:center;font-size:14px}
 .temps .lim{font-size:12px;color:var(--soy-muted)}
-.temps input{width:82px;text-align:center;border:1px solid var(--line);border-radius:9px;padding:8px 4px;font-size:16px;font-weight:600}
+.temps input{width:76px;text-align:center;border:1px solid var(--line);border-radius:9px;padding:6px 4px;font-size:16px;font-weight:600}
 .temps input.bad{border-color:var(--chili);background:var(--chili-soft);color:var(--chili)}
-.tnote{margin-top:8px;width:100%;border:1px solid var(--chili);border-radius:9px;padding:8px;font-size:15px;min-height:0}
+.tnote{margin:6px 0 0 46px;width:calc(100% - 46px);border:1px solid var(--chili);border-radius:9px;padding:8px;font-size:15px;min-height:0}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);z-index:6}
 .bar .in{max-width:720px;margin:0 auto;font-size:13px;color:var(--soy-muted)}
 .bar b{color:var(--soy);font-size:15px}
@@ -166,8 +168,9 @@ async function reload(){const r=await BF.getJson(recPath(view));REC=r?r.data:bla
 // ---------- render ----------
 function groups(){
   if(!WEEKLY)return [['open','開店 Opening',LIST.filter(t=>t.group!=='close')],['close','收店 Closing',LIST.filter(t=>t.group==='close')]];
-  const out=[];for(let d=1;d<=7;d++){const l=LIST.filter(t=>+t.day===d);if(l.length)out.push([d,DAYS[d]+' '+DAYS_EN[d],l])}
-  const any=LIST.filter(t=>!+t.day);if(any.length)out.push([0,'本週內任何一天 Any day',any]);return out;
+  const out=[];const any=LIST.filter(t=>!+t.day);if(any.length)out.push([0,'本週內任何一天 Any day',any]);
+  for(let d=1;d<=7;d++){const l=LIST.filter(t=>+t.day===d);if(l.length)out.push([d,DAYS[d]+' '+DAYS_EN[d],l])}
+  return out;
 }
 function taskHtml(t){
   const e=entry(t),ro=!editable(),n=split(t.name),wd=weekday(cur);
@@ -176,7 +179,7 @@ function taskHtml(t){
   if(e.done)st+='<span class="pill ok">✓ '+esc(e.by||'')+' '+(e.at?new Date(e.at).toTimeString().slice(0,5):'')+(WEEKLY&&e.at?' '+DAYS[weekday(new Date(e.at))]:'')+'</span>';
   if(late)st+='<span class="pill late">逾期</span>';if(today)st+='<span class="pill today">今日要做</span>';
   if(busy[t.id])st+='<span class="pill busy">上傳中…</span>';
-  if(!e.done&&!ro){if(t.photo==='required')st+='<span class="pill req">📷 必須拍照，拍照即完成</span>';else if(t.temps&&t.temps.length)st+='<span class="pill req">填齊溫度即完成</span>'}
+  if(!e.done&&!ro){if(t.photo==='required')st+='<span class="pill req">📷 必須拍照</span>';else if(t.temps&&t.temps.length)st+='<span class="pill req">填齊溫度即完成</span>'}
   let temps='';
   if(t.temps&&t.temps.length){
     const tv=e.temps||{};
@@ -184,10 +187,10 @@ function taskHtml(t){
     if(t.temps.some(x=>tempBad(x,tv[x.name]))||e.tempNote)temps+='<textarea class="tnote" rows="2" placeholder="溫度超標：寫下處理方法（例如：已調低溫度，30 分鐘後再量）"'+(ro?' disabled':'')+'>'+esc(e.tempNote||'')+'</textarea>';
   }
   const ph=(e.photos||[]);
-  const photos=(ph.length||(t.photo!=='none'&&!ro))?'<div class="photos">'+ph.map((p,i)=>'<img data-pi="'+i+'" data-path="'+esc(p.path)+'" alt="相片 '+(i+1)+'">').join('')+
-    (t.photo!=='none'&&!ro?'<button class="cam" data-cam>📷 '+(ph.length?'再拍':'拍照')+'</button>':'')+'</div>':'';
+  const photos=ph.length?'<div class="photos">'+ph.map((p,i)=>'<img data-pi="'+i+'" data-path="'+esc(p.path)+'" alt="相片 '+(i+1)+'">').join('')+'</div>':'';
+  const cam=t.photo!=='none'&&!ro?'<button class="cam'+(ph.length?' has':'')+'" data-cam aria-label="拍照"><b>📷</b>'+(ph.length?'再拍':'拍照')+'</button>':'';
   return '<div class="task'+(e.done?' done':'')+(late?' late':'')+'" data-id="'+esc(t.id)+'"><div class="top"><button class="tick" data-tick'+(ro?' disabled':'')+' aria-label="完成">'+(e.done?'✓':'')+'</button>'+
-    '<div class="tx"><div class="en">'+esc(n[0])+'</div>'+(n[1]?'<div class="zh">'+esc(n[1])+'</div>':'')+(t.note?'<div class="note">'+esc(t.note)+'</div>':'')+(st?'<div class="st">'+st+'</div>':'')+'</div></div>'+temps+photos+'</div>';
+    '<div class="tx"><div class="en">'+esc(n[0])+'</div>'+(n[1]?'<div class="zh">'+esc(n[1])+'</div>':'')+(t.note?'<div class="note">'+esc(t.note)+'</div>':'')+(st?'<div class="st">'+st+'</div>':'')+'</div>'+cam+'</div>'+temps+photos+'</div>';
 }
 function render(){
   if(!REC)return;
