@@ -1,4 +1,4 @@
-// 盤點清單 — 由 BF_Stock_System xlsx 生成。修改貨品：直接編輯此檔。
+// 盤點清單。修改預期數量：用 stockcount/admin.html。
 window.STOCK_LIST = [
  {
   "title": "原材料 Ingredients / Raw Materials",
@@ -434,47 +434,47 @@ window.STOCK_LIST = [
      {
       "name": "Taiwan braised pork 台灣滷肉",
       "source": "BF",
-      "expected": ""
+      "expected": "80"
      },
      {
       "name": "Chu Hou beef brisket 柱侯牛腩",
       "source": "BF",
-      "expected": ""
+      "expected": "80"
      },
      {
       "name": "HK curry beef brisket 港式咖喱牛腩",
       "source": "BF",
-      "expected": ""
+      "expected": "80"
      },
      {
       "name": "Japanese curry 日式咖喱",
       "source": "BF",
-      "expected": ""
+      "expected": "80"
      },
      {
       "name": "HK black pepper sauce 黑椒汁",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Chicken katsu 日式炸雞扒",
       "source": "Costco",
-      "expected": ""
+      "expected": "8包"
      },
      {
       "name": "Chicken with white sauce 白汁雞",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Grilled eel 鰻魚",
       "source": "CTRL",
-      "expected": ""
+      "expected": "30條"
      },
      {
       "name": "Japanese rice 日本米",
       "source": "TA",
-      "expected": ""
+      "expected": "6包"
      }
     ]
    },
@@ -484,22 +484,22 @@ window.STOCK_LIST = [
      {
       "name": "Beef Satay 沙嗲牛",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Nissin noodle 出前一丁",
       "source": "TA",
-      "expected": ""
+      "expected": "3箱"
      },
      {
       "name": "Spam 午餐肉",
       "source": "Costco",
-      "expected": ""
+      "expected": "10罐"
      },
      {
       "name": "Eggs 雞蛋",
       "source": "Costco",
-      "expected": ""
+      "expected": "1箱"
      }
     ]
    },
@@ -509,62 +509,62 @@ window.STOCK_LIST = [
      {
       "name": "Mini prawn toast 蝦多士",
       "source": "Costco",
-      "expected": ""
+      "expected": "2盒"
      },
      {
       "name": "Spring roll 春卷",
       "source": "Costco",
-      "expected": ""
+      "expected": "4包"
      },
      {
       "name": "Duck roll 鴨卷",
       "source": "Costco",
-      "expected": ""
+      "expected": "4包"
      },
      {
       "name": "Chicken gyoza 雞餃子",
       "source": "Costco",
-      "expected": ""
+      "expected": "6包"
      },
      {
       "name": "Prawn dumplings 蝦餃",
       "source": "Costco",
-      "expected": ""
+      "expected": "2盒"
      },
      {
       "name": "Soup dumplings 小籠包",
       "source": "Costco",
-      "expected": ""
+      "expected": "4包"
      },
      {
       "name": "Siu mai 燒賣",
       "source": "",
-      "expected": ""
+      "expected": "2盒"
      },
      {
       "name": "Wonton soup 雲吞湯",
       "source": "Costco",
-      "expected": ""
+      "expected": "4盒"
      },
      {
       "name": "Chicken satay skewer 雞沙爹串",
       "source": "Costco",
-      "expected": ""
+      "expected": "5包"
      },
      {
       "name": "Salt & pepper squid 椒鹽魷魚",
       "source": "Costco",
-      "expected": ""
+      "expected": "4包"
      },
      {
       "name": "Curry fishballs 咖喱魚蛋",
       "source": "BF",
-      "expected": ""
+      "expected": "40"
      },
      {
       "name": "Pork & veg bun 豬肉菜包",
       "source": "TA/WYH",
-      "expected": ""
+      "expected": "4包"
      }
     ]
    },
@@ -574,32 +574,32 @@ window.STOCK_LIST = [
      {
       "name": "Pork belly slices 豬五花片",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Pig fat end 豬肥尾",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Beef shin slices 牛腱片",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Beef tendons 牛筋",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Beef honeycomb slices 牛柏葉",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      },
      {
       "name": "Swiss sauce chicken wings 瑞士汁雞翼",
       "source": "BF",
-      "expected": ""
+      "expected": "60"
      }
     ]
    },
@@ -609,27 +609,27 @@ window.STOCK_LIST = [
      {
       "name": "Satay chicken skewer dipping sauce 沙嗲雞串沾醬",
       "source": "",
-      "expected": ""
+      "expected": "10罐"
      },
      {
       "name": "Thai sweet chilli sauce 泰式甜辣醬",
       "source": "Costco",
-      "expected": ""
+      "expected": "4支"
      },
      {
       "name": "Chopped chilli 剁椒",
       "source": "TA/WYH",
-      "expected": ""
+      "expected": "12罐"
      },
      {
       "name": "Mayo sauce 蛋黃醬",
       "source": "Costco/Booker",
-      "expected": ""
+      "expected": "1"
      },
      {
       "name": "Chilli oil 辣椒油",
       "source": "BF",
-      "expected": "—"
+      "expected": "5"
      },
      {
       "name": "Black vinegar 黑醋",
@@ -644,12 +644,12 @@ window.STOCK_LIST = [
      {
       "name": "Custard bun 奶皇包",
       "source": "",
-      "expected": ""
+      "expected": "4包"
      },
      {
       "name": "Mini apple pie roll 迷你蘋果批",
       "source": "Costco",
-      "expected": ""
+      "expected": "2盒"
      }
     ]
    },
@@ -659,32 +659,32 @@ window.STOCK_LIST = [
      {
       "name": "Bottled water 樽裝水",
       "source": "Costco",
-      "expected": ""
+      "expected": "3托"
      },
      {
       "name": "Pepsi Max 百事 Max",
       "source": "Costco",
-      "expected": ""
+      "expected": "3托"
      },
      {
       "name": "Rio",
       "source": "Costco",
-      "expected": ""
+      "expected": "3托"
      },
      {
       "name": "7UP 七喜",
       "source": "Costco",
-      "expected": ""
+      "expected": "3托"
      },
      {
       "name": "Lipton iced tea 檸檬茶",
       "source": "Costco",
-      "expected": ""
+      "expected": "4托"
      },
      {
       "name": "Monster energy 能量飲品",
       "source": "Costco",
-      "expected": ""
+      "expected": "2托"
      }
     ]
    }
