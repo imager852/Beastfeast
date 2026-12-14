@@ -229,9 +229,74 @@ address a { font-weight: 700; }
 
 .mobile-order { display: none; }
 
+/* Announcement bar */
+.announce { background: var(--soy); color: var(--on-soy); font-size: .9rem; text-align: center; }
+.announce a { display: block; padding: 9px 16px; text-decoration: none; }
+.announce strong { color: var(--gold); }
+.announce span[aria-hidden] { margin-left: .4em; transition: margin .15s; }
+.announce a:hover span[aria-hidden] { margin-left: .8em; }
+.nav__links a.is-new::after { content: "New"; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--gold); color: var(--soy); padding: 2px 6px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+
+/* Open-now pill on the hero photo */
+.status { position: absolute; right: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.94); color: var(--soy); font-weight: 700; font-size: .88rem; padding: 7px 14px; border-radius: 999px; box-shadow: 0 8px 20px -10px rgba(43,26,16,.5); }
+.status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--soy-muted); }
+.status.is-open::before { background: #2e9b47; box-shadow: 0 0 0 4px rgba(46,155,71,.18); }
+.status[hidden] { display: none; }
+
+/* Three ways strip */
+.ways { padding: 0 0 clamp(48px, 6vw, 72px); background: var(--rice); }
+.ways__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.way { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 22px 20px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.way:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -24px rgba(43,26,16,.55); }
+.way__icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; background: var(--gold-soft); margin-bottom: 6px; }
+.way h3 { font: 800 1.35rem/1.1 var(--display); letter-spacing: -.01em; }
+.way h3 [lang="zh"] { font: 400 1.05em var(--brush); color: var(--chili); margin-left: .3em; }
+.way p { margin: 0; color: var(--soy-muted); font-size: .95rem; }
+.way__go { margin-top: auto; padding-top: 10px; font-weight: 700; color: var(--chili); }
+.way--shop { background: var(--soy); color: var(--on-soy); border-color: var(--soy); }
+.way--shop p { color: var(--on-soy-muted); }
+.way--shop h3 [lang="zh"], .way--shop .way__go { color: var(--gold); }
+.way--shop .way__icon { background: rgba(240,168,60,.18); }
+.way__tag { position: absolute; right: 16px; top: 16px; }
+
+/* Online shop */
+.shop { padding: clamp(64px, 8vw, 110px) 0; background: var(--soy); color: var(--on-soy); overflow: hidden; }
+.shop .eyebrow { color: var(--gold); }
+.shop__head { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px 56px; align-items: end; margin-bottom: 36px; }
+.shop__head h2 [lang="zh"] { display: block; font: 400 .62em/1.3 var(--brush); color: var(--gold); margin-top: .25em; letter-spacing: 0; }
+.shop__lead { color: var(--on-soy-muted); font-size: 1.05rem; max-width: 52ch; margin-top: 1rem; }
+.perks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.perks li { display: flex; gap: 12px; align-items: center; background: var(--soy-2); border: 1px solid var(--line-on-soy); border-radius: 14px; padding: 12px 16px; color: var(--on-soy-muted); font-size: .95rem; }
+.perks li > span:first-child { font-size: 1.25rem; width: 28px; text-align: center; flex: none; }
+.perks strong { color: var(--on-soy); }
+.shelf { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 18px; margin: 0; list-style: none; scrollbar-color: var(--soy-muted) transparent; }
+.shelf li { scroll-snap-align: start; }
+.prod { display: flex; flex-direction: column; height: 100%; background: var(--rice); color: var(--soy); border-radius: var(--radius); overflow: hidden; text-decoration: none; transition: transform .15s; }
+.prod:hover { transform: translateY(-3px); }
+.prod__img { display: block; position: relative; aspect-ratio: 1; overflow: hidden; background: var(--paper); }
+.prod__img img { width: 100%; height: 100%; object-fit: cover; }
+.prod__name, .prod__sec, .prod__price { display: block; }
+.prod__ph { width: 100%; height: 100%; display: grid; place-items: center; font: 400 4.2rem var(--brush); color: var(--chili); background: radial-gradient(circle at 50% 40%, var(--gold-soft), var(--paper)); }
+.prod__snow { position: absolute; left: 10px; top: 10px; background: #e6f3ff; color: #1d5f99; font-size: .75rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+.prod__body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.prod__sec { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soy-muted); }
+.prod__name { font-weight: 700; line-height: 1.25; }
+.prod__price { margin-top: auto; padding-top: 6px; font-weight: 800; color: var(--chili); }
+.cats-shop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; list-style: none; padding: 0; margin: 0 0 18px; }
+.cats-shop li { background: var(--soy-2); border: 1px solid var(--line-on-soy); border-radius: var(--radius); padding: 18px; }
+.cats-shop strong { display: block; font: 400 1.6rem/1.2 var(--brush); color: var(--gold); }
+.cats-shop span { color: var(--on-soy-muted); font-size: .92rem; }
+.shop__cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+.shop__cta small { color: var(--on-soy-muted); }
+.shop__cta small a { color: var(--on-soy); }
+.footer__links a { text-decoration: none; }
+.footer__links a:hover, .footer__social a:hover { color: var(--on-soy); }
+
 /* Responsive */
 @media (max-width: 1000px) {
   .order__grid { grid-template-columns: repeat(2, 1fr); }
+  .shop__head { grid-template-columns: 1fr; }
+  .cats-shop { grid-template-columns: repeat(2, 1fr); }
   .find__inner { grid-template-columns: 1fr 1fr; }
   .find__side { grid-column: span 2; grid-template-columns: 1fr 1fr; align-items: start; }
 }
@@ -240,6 +305,7 @@ address a { font-weight: 700; }
   .nav .btn { margin-left: auto; }
   .hero__inner, .about__inner { grid-template-columns: 1fr; }
   .hero__media { margin: 10px 8px 24px; }
+  .nav .btn { margin-left: auto; }
   .hero__mascot { left: -10px; width: 120px; bottom: -30px; }
   .about__mascot img { width: 260px; }
 }
@@ -266,6 +332,13 @@ address a { font-weight: 700; }
   .pillars li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; text-align: left; }
   .pillars strong { font-size: 1.3rem; }
   .collect { grid-template-columns: 1fr; }
+  .ways__grid { grid-template-columns: 1fr; gap: 10px; }
+  .way { padding: 16px 18px; }
+  .shelf { grid-auto-columns: 64%; margin-right: -16px; padding-right: 16px; }
+  .cats-shop { gap: 10px; }
+  .cats-shop li { padding: 14px; }
+  .shop__cta .btn { width: 100%; }
+  .announce { font-size: .82rem; }
   .collect__qr { display: none; }
   .order__grid { gap: 12px; }
   .platform { padding: 16px 12px 12px; }
@@ -311,17 +384,22 @@ address a { font-weight: 700; }
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "11:00", "closes": "20:30" },
       { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday","Sunday"], "opens": "11:30", "closes": "21:00" }
     ],
+    "hasMenu": "https://bfcanteen.square.site/",
+    "makesOffer": { "@type": "Offer", "url": "https://shop.beastfeast.uk/", "name": "Online shop: frozen ready meals, marinated dishes and sauces delivered across the UK" },
     "sameAs": ["https://www.instagram.com/beastfeast.uk/", "https://www.facebook.com/share/1CK9sPsEGG/", "https://www.xiaohongshu.com/user/profile/6679cbc500000000030336fe"]
   }
   </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+  <div class="announce"><a href="https://shop.beastfeast.uk/"><strong>New · Online shop <span lang="zh">网店</span></strong> · Beast Feast at home, UK delivery £6.99, free over £50<span aria-hidden="true">→</span></a></div>
 
   <header class="nav" id="top">
     <div class="wrap nav__inner">
       <a class="nav__logo" href="#top"><img src="assets/logo.webp" alt="Beast Feast Canteen 饗獸食堂" width="640" height="228"></a>
       <nav class="nav__links" aria-label="Main">
+        <a href="#order">Order <span lang="zh">点餐</span></a>
+        <a href="#shop" class="is-new">Online shop <span lang="zh">网店</span></a>
         <a href="#about">About <span lang="zh">关于</span></a>
         <a href="#find">Find us <span lang="zh">地址</span></a>
       </nav>
@@ -337,15 +415,16 @@ address a { font-weight: 700; }
           <p class="eyebrow">Hong Kong café · Chapel Street, Bristol</p>
           <h1 class="hero__title">Authentic flavour, made with favour.</h1>
           <p class="hero__zh" lang="zh">匠心巧制，用心制作</p>
-          <p class="hero__lead">Hong Kong cha chaan teng classics with Taiwanese favourites: rice boxes, noodles, street-food tapas and desserts, cooked fresh to order. Two minutes' walk from Unite Students.</p>
+          <p class="hero__lead">Hong Kong cha chaan teng classics with Taiwanese favourites: rice boxes, noodles, street-food tapas and desserts, cooked fresh to order. Now you can also take our dishes home, frozen and delivered across the UK.</p>
           <div class="hero__cta">
             <a class="btn btn--chili" href="#collect">Order for collection</a>
-            <a class="btn btn--line" href="#delivery">Get it delivered</a>
+            <a class="btn btn--line" href="#shop">Shop online <span lang="zh">网店</span></a>
           </div>
         </div>
         <div class="hero__media">
           <img class="hero__photo" src="assets/hero.webp" alt="Braised beef and radish rice bowl with crispy spring rolls and chilli dip" width="1600" height="900" fetchpriority="high">
           <img class="hero__mascot" src="assets/mascot.webp" alt="" width="720" height="663">
+          <p class="status" id="status" hidden></p>
         </div>
       </div>
       <div class="wrap">
@@ -355,6 +434,31 @@ address a { font-weight: 700; }
           <li><span lang="zh">小吃</span> Tapas</li>
           <li><span lang="zh">甜点</span> Desserts</li>
         </ul>
+      </div>
+    </section>
+
+    <!-- THREE WAYS -->
+    <section class="ways" aria-label="Ways to enjoy Beast Feast">
+      <div class="wrap ways__grid">
+        <a class="way" href="#collect">
+          <span class="way__icon" aria-hidden="true">🥡</span>
+          <h3>Collect <span lang="zh">到店自取</span></h3>
+          <p>Order direct, pick up on Chapel Street. Best prices and exclusive deals.</p>
+          <span class="way__go">Order for collection →</span>
+        </a>
+        <a class="way" href="#delivery">
+          <span class="way__icon" aria-hidden="true">🛵</span>
+          <h3>Delivery <span lang="zh">外卖</span></h3>
+          <p>Hot to your door in Bristol with Uber Eats, Deliveroo, Just Eat or HungryPanda.</p>
+          <span class="way__go">Choose an app →</span>
+        </a>
+        <a class="way way--shop" href="#shop">
+          <span class="badge way__tag">New</span>
+          <span class="way__icon" aria-hidden="true">❄️</span>
+          <h3>Online shop <span lang="zh">网店</span></h3>
+          <p>Ready-meal pouches, marinated dishes and our chilli oil, posted anywhere in the UK.</p>
+          <span class="way__go">Shop now →</span>
+        </a>
       </div>
     </section>
 
@@ -418,6 +522,37 @@ address a { font-weight: 700; }
       </div>
     </section>
 
+    <!-- ONLINE SHOP -->
+    <section class="shop" id="shop" aria-labelledby="shop-title">
+      <div class="wrap">
+        <div class="shop__head">
+          <div>
+            <p class="eyebrow">New · Online shop <span lang="zh">网店</span></p>
+            <h2 id="shop-title">Beast Feast at home. <span lang="zh">饗獸，带回家</span></h2>
+            <p class="shop__lead">Our kitchen's favourites, packed for your freezer and cupboard: braised pork, curry beef brisket and more in ready-meal pouches, our marinated dishes, snacks and house chilli oil. Heat, eat, done.</p>
+          </div>
+          <ul class="perks">
+            <li><span aria-hidden="true">🚚</span><span><strong>£6.99 flat UK delivery</strong>, free on orders over £50</span></li>
+            <li><span aria-hidden="true">❄️</span><span><strong>Frozen items marked ❄</strong> and packed to stay cold on the way</span></li>
+            <li><span aria-hidden="true">📦</span><span><strong>We pick the fastest way:</strong> our own driver, Royal Mail or Evri</span></li>
+          </ul>
+        </div>
+
+        <ul class="cats-shop" id="shop-cats">
+          <li><strong lang="zh">调理包</strong><span>Ready-meal pouches</span></li>
+          <li><strong lang="zh">卤水</strong><span>Marinated dishes</span></li>
+          <li><strong lang="zh">小吃</strong><span>Snacks</span></li>
+          <li><strong lang="zh">酱料</strong><span>Sauces</span></li>
+        </ul>
+        <ul class="shelf" id="shelf" aria-label="Products in our online shop" hidden></ul>
+
+        <div class="shop__cta">
+          <a class="btn btn--gold" href="https://shop.beastfeast.uk/">Visit the online shop →</a>
+          <small>UK mainland delivery. See <a href="https://shop.beastfeast.uk/terms">delivery terms</a>.</small>
+        </div>
+      </div>
+    </section>
+
     <!-- ABOUT -->
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="wrap about__inner">
@@ -429,7 +564,7 @@ address a { font-weight: 700; }
           <p class="eyebrow">Our story <span lang="zh">关于我们</span></p>
           <h2 id="about-title">A canteen for big appetites</h2>
           <p>Beast Feast Canteen <span lang="zh">饗獸食堂</span> is a Hong Kong-style cha chaan teng <span lang="zh-HK">茶餐廳</span> on Chapel Street, Bristol, just two minutes' walk from Unite Students. We serve Hong Kong café classics alongside favourites from Taiwan, for big appetites: rice boxes, noodles, street-food tapas and desserts.</p>
-          <p>Every dish is cooked fresh to order, in generous portions. Collect from us for the best value and our exclusive meal deals, or get it delivered across Bristol with Uber Eats, Deliveroo, Just Eat or HungryPanda.</p>
+          <p>Every dish is cooked fresh to order, in generous portions. Collect from us for the best value and our exclusive meal deals, or get it delivered across Bristol with Uber Eats, Deliveroo, Just Eat or HungryPanda. Far from Bristol? Our <a href="#shop">online shop</a> sends ready meals and sauces anywhere in the UK.</p>
           <ul class="pillars">
             <li><strong>匠心巧制</strong><span>Crafted with care</span></li>
             <li><strong>用心制作</strong><span>Made with heart</span></li>
@@ -542,6 +677,7 @@ address a { font-weight: 700; }
     <div class="wrap footer__inner">
       <p class="footer__brand"><img src="assets/mascot.webp" alt="" width="48" height="44"><span>Beast Feast Canteen <span lang="zh">饗獸食堂</span></span></p>
       <p class="footer__social"><a href="https://www.instagram.com/beastfeast.uk/" target="_blank" rel="noopener">Instagram @beastfeast.uk</a> · <a href="https://www.facebook.com/share/1CK9sPsEGG/" target="_blank" rel="noopener">Facebook</a> · <a href="https://xhslink.cn/m/6h6XtgQ4ggm" target="_blank" rel="noopener" lang="zh">小红书</a></p>
+      <p class="footer__links"><a href="https://shop.beastfeast.uk/">Online shop <span lang="zh">网店</span></a> · <a href="https://bfcanteen.square.site/" target="_blank" rel="noopener">Order for collection</a> · <a href="https://shop.beastfeast.uk/privacy">Privacy</a></p>
       <p class="footer__small">© <span id="year">2026</span> Beast Feast Canteen, Bristol</p>
     </div>
   </footer>
@@ -551,6 +687,43 @@ address a { font-weight: 700; }
   <script>
 // Footer year
 document.getElementById('year').textContent = new Date().getFullYear();
+
+// Open-now pill (London time): Mon–Fri 11:00–20:30, Sat–Sun 11:30–21:00
+(function () {
+  var el = document.getElementById('status');
+  try {
+    var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    var get = function (t) { return (parts.find(function (p) { return p.type === t; }) || {}).value; };
+    var day = get('weekday'), mins = (+get('hour') % 24) * 60 + (+get('minute'));
+    var weekend = day === 'Sat' || day === 'Sun';
+    var open = weekend ? 690 : 660, close = weekend ? 1260 : 1230;
+    var fmt = function (m) { var h = Math.floor(m / 60), mm = m % 60, h12 = h > 12 ? h - 12 : h; return h12 + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h >= 12 ? 'pm' : 'am'); };
+    if (mins >= open && mins < close) { el.textContent = 'Open now · until ' + fmt(close); el.classList.add('is-open'); }
+    else { el.textContent = mins < open ? 'Opens today at ' + fmt(open) : 'Closed now · see hours'; }
+    el.hidden = false;
+  } catch (e) {}
+})();
+
+// Live products from the online shop (falls back to the category tiles)
+(function () {
+  var shelf = document.getElementById('shelf');
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  fetch('https://shop.beastfeast.uk/api/shop/products?lang=en')
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (d) {
+      var items = (d.products || []).slice(0, 12);
+      if (!items.length) return;
+      shelf.innerHTML = items.map(function (p) {
+        var img = p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="" loading="lazy" width="400" height="400">'
+                             : '<span class="prod__ph" aria-hidden="true">滷</span>';
+        return '<li><a class="prod" href="https://shop.beastfeast.uk/"><span class="prod__img">' + img +
+          (p.frozen ? '<span class="prod__snow">❄ Frozen</span>' : '') + '</span><span class="prod__body"><span class="prod__sec">' +
+          esc(p.section) + '</span><span class="prod__name">' + esc(p.name) + '</span><span class="prod__price">£' +
+          (p.pricePence / 100).toFixed(2) + '</span></span></a></li>';
+      }).join('');
+      shelf.hidden = false;
+    }).catch(function () {});
+})();
 </script>
 </body>
 </html>
