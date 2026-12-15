@@ -718,7 +718,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
       if (!items.length) return;
       shelf.innerHTML = items.map(function (p) {
         var img = p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="" loading="lazy" width="400" height="400">'
-                             : '<span class="prod__ph" aria-hidden="true">滷</span>';
+                             : '<span class="prod__ph" aria-hidden="true">' + (/marinated/i.test(p.section) ? '滷' : /sauce/i.test(p.section + p.name) ? '醬' : '饗') + '</span>';
         return '<li><a class="prod" href="https://shop.beastfeast.uk/"><span class="prod__img">' + img +
           (p.frozen ? '<span class="prod__snow">❄ Frozen</span>' : '') + '</span><span class="prod__body"><span class="prod__sec">' +
           esc(p.section) + '</span><span class="prod__name">' + esc(p.name) + '</span><span class="prod__price">£' +
