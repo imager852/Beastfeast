@@ -304,7 +304,10 @@ let st=load()||{};
 st.counts=st.counts||{};
 if(st.started&&!st.sid){st.sid=newSid();save()}
 // previous completed count (not the one in progress)
-function last(){if(!latest)return null;const c=latest.current;return c&&c.sid!==st.sid?c:(latest.previous||null)}
+// a count with no numbers (e.g. a test PDF) never counts as "上次"
+const hasCounts=r=>!!(r&&r.counts&&Object.keys(r.counts).length);
+const recKey=r=>(r.date||'')+' '+(r.time||'');
+function last(){if(!latest)return null;return [latest.current,latest.previous].find(r=>hasCounts(r)&&r.sid!==st.sid)||null}
 function lastVal(it){const l=last();if(!l)return null;const v=(l.countsById&&l.countsById[it.id]!==undefined)?l.countsById[it.id]:(l.counts||{})[it.name];return v===undefined||v===''?null:v}
 function lastFmt(it){const v=lastVal(it);return v===null?'—':v+(it.unit?' '+it.unit:'')}
 function lastLabel(){const l=last();return l?l.date.slice(5)+' '+l.staff:''}
@@ -313,7 +316,28 @@ function record(){
   const counts={},countsById={};items.forEach(it=>{if(filled(it)){counts[it.name]=st.counts[it.id];countsById[it.id]=st.counts[it.id]}});
   return {sid:st.sid,date:st.date,time:st.time,staff:st.staff,at:new Date().toISOString(),notes:st.notes||'',counts,countsById};
 }
-function nextLatest(old,rec){old=old||{};return {current:rec,previous:old.current&&old.current.sid!==rec.sid?old.current:(old.previous||null)}}
+function nextLatest(old,rec){
+  old=old||{};if(!hasCounts(rec))return old;
+  // keep the two newest non-empty counts, newest first
+  const all=[rec,old.current,old.previous].filter(r=>hasCounts(r)).filter((r,i,a)=>a.findIndex(x=>x.sid===r.sid)===i).sort((a,b)=>recKey(b).localeCompare(recKey(a)));
+  return {current:all[0]||null,previous:all[1]||null};
+}
+// Counts made in temporary mode live only on the phone that made them: copy them to the company records once.
+async function uploadPhoneRecords(){
+  let loc=null;try{loc=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
+  if(!loc)return;
+  const have=new Set([latest&&latest.current,latest&&latest.previous].filter(Boolean).map(r=>r.sid));
+  const todo=[loc.current,loc.previous].filter(r=>hasCounts(r)&&r.sid&&!have.has(r.sid));
+  if(!todo.length)return;
+  for(const r of todo){
+    const base=r.date+'_'+(r.time||'').replace(':','')+'_'+(r.staff||'').replace(/[^\w\u4e00-\u9fff-]/g,'')+'_'+r.sid.slice(-4);
+    await putFile('records/'+base+'.json',bytesToB64(enc.encode(JSON.stringify(Object.assign({fromPhone:true},r),null,1))),'Stock count '+r.date+' '+r.staff+' (from phone)');
+  }
+  const cur=await getJson('history/latest.json');let next=cur?cur.data:{};
+  todo.forEach(r=>{next=nextLatest(next,r)});
+  await putFile('history/latest.json',bytesToB64(enc.encode(JSON.stringify(next,null,1))),'Stock count history: add counts saved on phone');
+  latest=next;
+}
 async function syncToGitHub(){
   if(gh.local){
     let old=null;try{old=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
@@ -697,7 +721,7 @@ async function loadData(){
     const [it,lt]=await Promise.all([getJson('items.json'),getJson('history/latest.json')]);
     if(!it)throw new Error('找不到貨品清單 items.json');
     buildItems(it.data);latest=lt?lt.data:null;
-    if(!latest){try{latest=JSON.parse(localStorage.getItem(LKEY))}catch(e){}} // first run: reuse this phone's temporary-mode record
+    try{await uploadPhoneRecords()}catch(e){console.error('phone record upload',e)}
     $('loginMsg').textContent='';startApp();
   }catch(err){
     console.error(err);
