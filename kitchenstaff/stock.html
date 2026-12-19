@@ -308,7 +308,11 @@ if(st.started&&!st.sid){st.sid=newSid();save()}
 const hasCounts=r=>!!(r&&r.counts&&Object.keys(r.counts).length);
 const recKey=r=>(r.date||'')+' '+(r.time||'');
 function last(){if(!latest)return null;return [latest.current,latest.previous].find(r=>hasCounts(r)&&r.sid!==st.sid)||null}
-function lastVal(it){const l=last();if(!l)return null;const v=(l.countsById&&l.countsById[it.id]!==undefined)?l.countsById[it.id]:(l.counts||{})[it.name];return v===undefined||v===''?null:v}
+// lastKnown: the latest number ever counted for each item, so a partial or test count never wipes the others
+function lastVal(it){
+  const k=latest&&latest.lastKnown&&latest.lastKnown[it.id];
+  if(k&&k.sid!==st.sid&&k.v!==undefined&&k.v!=='')return k.v;
+  const l=last();if(!l)return null;const v=(l.countsById&&l.countsById[it.id]!==undefined)?l.countsById[it.id]:(l.counts||{})[it.name];return v===undefined||v===''?null:v}
 function lastFmt(it){const v=lastVal(it);return v===null?'—':v+(it.unit?' '+it.unit:'')}
 function lastLabel(){const l=last();return l?l.date.slice(5)+' '+l.staff:''}
 function record(){
@@ -320,7 +324,13 @@ function nextLatest(old,rec){
   old=old||{};if(!hasCounts(rec))return old;
   // keep the two newest non-empty counts, newest first
   const all=[rec,old.current,old.previous].filter(r=>hasCounts(r)).filter((r,i,a)=>a.findIndex(x=>x.sid===r.sid)===i).sort((a,b)=>recKey(b).localeCompare(recKey(a)));
-  return {current:all[0]||null,previous:all[1]||null};
+  // seed per-item memory from older records (oldest first), then this count overwrites only the items it filled
+  const lk=Object.assign({},old.lastKnown||{});
+  const put=r=>{if(!hasCounts(r))return;const by=r.countsById||{};
+    Object.keys(by).forEach(id=>{const cur=lk[id];if(by[id]!==''&&(!cur||(cur.date+' '+(cur.time||''))<=recKey(r)))lk[id]={v:by[id],date:r.date,time:r.time,staff:r.staff,sid:r.sid}})};
+  if(!old.lastKnown)[old.previous,old.current].forEach(put);
+  put(rec);
+  return {current:all[0]||null,previous:all[1]||null,lastKnown:lk};
 }
 // Counts made in temporary mode live only on the phone that made them: copy them to the company records once.
 async function uploadPhoneRecords(){
@@ -632,6 +642,10 @@ function buildPdfPages(wrap){
 }
 $('pdfBtn').onclick=async()=>{
   if(!window.html2pdf){toast('PDF 工具未載入，請檢查網絡後重試');return}
+  const nf=items.filter(filled).length;
+  if(nf<items.length*0.5&&!confirm('只填了 '+nf+' / '+items.length+' 項。\n未填的項目不會清零，「上次」會保留之前的數字。\n確定生成 PDF？'))return;
+  const today=new Date(),dd=st.date?Math.abs((today-new Date(st.date+'T12:00'))/864e5):0;
+  if(dd>2&&!confirm('盤點日期是 '+st.date+'，不是今天。\n確定用這個日期？（按「取消」返回修改日期）'))return;
   const btn=$('pdfBtn');btn.disabled=true;btn.textContent='生成中…';
   try{
     const els=buildPdfPages($('pdfWrap'));
