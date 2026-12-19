@@ -82,6 +82,9 @@ weekly tasks (`tasks.html`), stock count (`stock.html`) and the back office.
   back office 任務 tab, defaults in `tasks-default.js`); records
   `tasks/daily/<date>.json`, `tasks/weekly/<monday>.json`; photos
   `tasks/photos/<period>/…jpg`.
+- **上次 safety**: `history/latest.json` keeps `lastKnown` (latest number per item), so
+  a partial or test count only updates the items it filled; empty counts are ignored.
+  The app never deletes records — past counts are removed only by an admin, by hand.
 - **Login**: staff enter an access code. `kitchenstaff/config.js` holds a GitHub
   token encrypted with that code (PBKDF2 600k + AES-GCM); a wrong code cannot
   decrypt it. Generate `config.js` with `kitchenstaff/setup.html`.
